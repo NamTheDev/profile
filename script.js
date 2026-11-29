@@ -159,7 +159,7 @@ async function markdownText(file) {
   if (!response.ok) throw new Error("HTTP " + response.status);
   const ct = (response.headers.get("content-type") || "").toLowerCase();
   if (ct.includes("text/html")) {
-    const body = await response.clone().text();
+    const body = await response.text();
     throw new Error(`Server returned HTML instead of markdown for "${file}". Body starts: ${body.slice(0, 80)}`);
   }
   const text = await response.text();
@@ -174,7 +174,7 @@ async function loadManifest() {
   if (!response.ok) throw new Error("HTTP " + response.status);
   const ct = (response.headers.get("content-type") || "").toLowerCase();
   if (!ct.includes("json")) {
-    const body = await response.clone().text();
+    const body = await response.text();
     throw new Error(`manifest.json returned "${ct}" instead of JSON. Body starts: ${body.slice(0, 80)}`);
   }
   return response.json();
@@ -253,9 +253,9 @@ function wireEvents() {
   });
   els.backdrop.addEventListener("click", closeMenu);
   addEventListener("popstate", () => {
-  const next = slug();
-  if (next !== state.current) void loadPage(next);
-});
+    const next = slug();
+    if (next !== state.current) void loadPage(next);
+  });
 }
 wireEvents();
 init();
