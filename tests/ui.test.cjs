@@ -188,7 +188,7 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
       assert.equal(await card.evaluate(e=>getComputedStyle(e).backgroundColor), 'rgb(24, 24, 37)');
       assert.equal(await card.evaluate(e=>e.getBoundingClientRect().width <= e.parentElement.clientWidth + 1), true);
     }
-    assert.equal(await page.locator('#article a[href="https://github.com/NamTheDev/keep/stargazers"]').count(), 1);
+    assert.equal(await page.locator('#article a[href="https://github.com/NamTheDev/profile/stargazers"]').count(), 1);
     const previews = page.locator('#article .card a > img[src^="https://opengraph.githubassets.com/1/NamTheDev/"]');
     assert.equal(await previews.count(), activeRepos.length);
     for (const image of await previews.all()) {
@@ -212,7 +212,9 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(await page.locator('#article a[href="https://www.facebook.com/namrythmical"]').count(), 1);
     for (const name of ['keep','clipboard']) {
       assert.equal(await page.locator('#article iframe[src="https://namthedev.github.io/' + name + '/"]').count(), 0);
-      assert.equal(await page.locator('#article a[href="https://namthedev.github.io/' + name + '/"]').count(), 1);
+      assert.equal(await page.locator('#article a[href="https://namthedev.github.io/' + name + '/"]').count(), 0);
+      assert.equal(await page.locator('.repository-card#'+name).count(), 0);
+      assert.equal(await page.locator('.header-links a[href="https://github.com/NamTheDev/' + name + '"]').count(), 0);
     }
     await page.locator('#toc > ul > li').first().waitFor();
     const sections = page.locator('#toc > ul > li');
@@ -228,9 +230,9 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(new URL(page.url()).hash, '#repositories');
     await page.locator('#article h2#repositories').waitFor();
     assert.equal(await page.locator('#article .repository-card').count(), activeRepos.length);
-    await page.goto('http://127.0.0.1:' + server.address().port + '/?page=projects#keep');
-    await page.locator('.repository-card#keep').waitFor();
-    assert.equal(await page.locator('.repository-card#keep').isVisible(), true);
+    await page.goto('http://127.0.0.1:' + server.address().port + '/?page=projects#profile');
+    await page.locator('.repository-card#profile').waitFor();
+    assert.equal(await page.locator('.repository-card#profile').isVisible(), true);
     await page.setViewportSize({width:390,height:844});
     for (const frame of await bandcamp.locator('iframe').all()) assert.equal(await frame.evaluate(e=>e.getBoundingClientRect().width<=e.parentElement.clientWidth+1),true);
     for (const image of await page.locator('.upload-thumbnail').all()) {
