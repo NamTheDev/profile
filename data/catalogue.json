@@ -8,7 +8,7 @@
       "issues": 0,
       "license": "MIT",
       "archived": false,
-      "updated": "2026-11-27"
+      "updated": "2026-11-30"
     },
     {
       "name": "MeditorD",
@@ -18,7 +18,7 @@
       "issues": 0,
       "license": "MIT",
       "archived": false,
-      "updated": "2026-11-27"
+      "updated": "2026-11-29"
     },
     {
       "name": "MCP-Server",
@@ -28,7 +28,7 @@
       "issues": 0,
       "license": "MIT",
       "archived": false,
-      "updated": "2026-11-27"
+      "updated": "2026-11-29"
     },
     {
       "name": "Green",
@@ -101,12 +101,17 @@
       "id": "UC9aLhqg5hrEtU8m1ozH2eiQ",
       "videos": [
         {
+          "id": "ROX9wI92XKs",
+          "title": "HOTEL MAZE",
+          "published": "2026-11-29T16:59:49+00:00"
+        },
+        {
           "id": "JUsXkO5_Gbw",
-          "title": "beauty.mp4",
+          "title": "UNKNOWN",
           "published": "2026-07-19T05:52:16+00:00"
         }
       ],
-      "title": "Ashes"
+      "title": "NamExplore"
     },
     {
       "section": "music",
@@ -129,7 +134,7 @@
           "published": "2026-08-15T15:19:24+00:00"
         }
       ],
-      "title": "Nam"
+      "title": "NamRhythmical"
     }
   ]
 }
