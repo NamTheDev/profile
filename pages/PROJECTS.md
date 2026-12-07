@@ -1,3 +1,3 @@
 # Projects
 
-Nam's projects encompass music, photography, audiovisual media and software development.
+namchill235’s projects span music, photography, audiovisual media and software development.

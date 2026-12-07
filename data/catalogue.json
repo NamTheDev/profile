@@ -11,6 +11,36 @@
       "updated": "2026-11-30"
     },
     {
+      "name": "keep",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "issues": 0,
+      "license": "MIT",
+      "archived": false,
+      "updated": "2026-12-06"
+    },
+    {
+      "name": "NamBot",
+      "language": "TypeScript",
+      "stars": 0,
+      "forks": 0,
+      "issues": 0,
+      "license": null,
+      "archived": false,
+      "updated": "2026-12-06"
+    },
+    {
+      "name": "docs",
+      "language": "JavaScript",
+      "stars": 0,
+      "forks": 0,
+      "issues": 0,
+      "license": "MIT",
+      "archived": false,
+      "updated": "2026-11-30"
+    },
+    {
       "name": "MeditorD",
       "language": "CSS",
       "stars": 0,

@@ -18,6 +18,9 @@
   ],
   "repositories": [
     "profile",
+    "keep",
+    "NamBot",
+    "docs",
     "MeditorD",
     "MCP-Server",
     "Green",

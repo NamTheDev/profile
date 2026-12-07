@@ -138,12 +138,13 @@
     return group;
   }
   async function readCatalogue() {
-    const local=await fetch("data/catalogue.json").then(r=>{if(!r.ok)throw Error("Catalogue "+r.status);return r.json()});
-    try {
-      const response=await fetch("https://raw.githubusercontent.com/NamTheDev/profile/main/data/catalogue.json",{cache:"no-cache",signal:AbortSignal.timeout(4000)});
-      if(response.ok) { const current=await response.json(); if(Array.isArray(current.channels)&&Array.isArray(current.repositories))return current; }
-    } catch {}
-    return local;
+    const response = await fetch("data/catalogue.json");
+    if (!response.ok) throw Error("Catalogue " + response.status);
+    const catalogue = await response.json();
+    if (!Array.isArray(catalogue.channels) || !Array.isArray(catalogue.repositories)) {
+      throw Error("Invalid catalogue");
+    }
+    return catalogue;
   }
   window.renderProjectCatalogue=async function(article) {
     const marker=document.createComment("project catalogue");

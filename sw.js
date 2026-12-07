@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "self-documentary-";
-const CACHE = CACHE_PREFIX + "v60";
+const CACHE = CACHE_PREFIX + "v61";
 const CORE = [
   "./",
   "index.html",
