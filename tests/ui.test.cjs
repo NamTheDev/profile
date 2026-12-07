@@ -25,17 +25,16 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
       const file = route.request().url().includes('/marked@') ? 'node_modules/marked/lib/marked.umd.js' : 'node_modules/dompurify/dist/purify.min.js';
       await route.fulfill({path:file,contentType:'application/javascript'});
     });
-    await page.route('https://fonts.googleapis.com/**', route => route.abort());
     await page.emulateMedia({reducedMotion:'no-preference'});
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.locator('#article h1').waitFor();
     assert.equal(await page.locator('head meta[name="color-scheme"]').count(),1);
-    assert.equal(await page.locator('head meta[name="color-scheme"]').getAttribute('content'),'dark');
-    assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'dark');
+    assert.equal(await page.locator('head meta[name="color-scheme"]').getAttribute('content'),'light');
+    assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'light');
     assert.equal(await page.title(), 'namchill235 — Personal Archive');
     assert.equal(await page.locator('head meta[name="description"]').getAttribute('content'), 'A personal archive of namchill235.');
     assert.equal(await page.locator('head meta[name="author"]').getAttribute('content'), 'namchill235');
-    assert.equal(await page.locator('head meta[name="theme-color"]').getAttribute('content'), '#1e1e2e');
+    assert.equal(await page.locator('head meta[name="theme-color"]').getAttribute('content'), '#ffffff');
     assert.equal(await page.locator('head link[rel="canonical"]').getAttribute('href'), 'https://namthedev.github.io/profile/');
     for (const [property, value] of Object.entries({
       'og:title':'namchill235 — Personal Archive', 'og:description':'A personal archive of namchill235.',
@@ -64,7 +63,7 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     const favicon = page.locator('head link[rel="icon"]');
     assert.equal(await favicon.getAttribute('href'), 'assets/icon.png');
     assert.equal((await page.request.get('http://127.0.0.1:' + server.address().port + '/assets/icon.png')).ok(), true);
-    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'dark');
+    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'light');
     assert.equal(await page.locator('meta[name="darkreader-lock"]').count(),0);
     assert.equal(await page.locator('.page-shell').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),3);
     await page.setViewportSize({width:1920,height:1080});
@@ -83,8 +82,8 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(spacing,true);
     assert.equal(await page.locator('#article').evaluate(e=>e.clientWidth>1100),true);
     await page.setViewportSize({width:1440,height:900});
-    assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(30, 30, 46)');
-    assert.equal(await page.locator('#article h1').evaluate(e=>getComputedStyle(e).color),'rgb(205, 214, 244)');
+    assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+    assert.equal(await page.locator('#article h1').evaluate(e=>getComputedStyle(e).color),await page.locator('body').evaluate(e=>getComputedStyle(e).color));
     assert.equal(await page.locator('#page-filter').count(),0);
     assert.equal(await page.locator('.site-brand').evaluate(e=>e.tagName),'DIV');
     assert.equal(await page.locator('.site-brand a, a.site-brand').count(),0);
@@ -184,7 +183,13 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(await page.locator('#article .card a[href$="/releases"]').count(), 0);
     for (const card of await page.locator('#article .card').all()) {
       assert.equal(await card.evaluate(e=>e.classList.contains('repository-card')), true);
-      assert.equal(await card.evaluate(e=>getComputedStyle(e).backgroundColor), 'rgb(24, 24, 37)');
+      assert.equal(await card.evaluate(e=>getComputedStyle(e).backgroundColor), await page.evaluate(() => {
+        const sample = document.body.appendChild(document.createElement('span'));
+        sample.className = 'bg-1';
+        const color = getComputedStyle(sample).backgroundColor;
+        sample.remove();
+        return color;
+      }));
       assert.equal(await card.evaluate(e=>e.getBoundingClientRect().width <= e.parentElement.clientWidth + 1), true);
     }
     assert.equal(await page.locator('#article a[href="https://github.com/NamTheDev/profile/stargazers"]').count(), 1);
@@ -225,7 +230,13 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     const sectionLinks = sections.locator(':scope > details > summary > a, :scope > a');
     assert.deepEqual(await sectionLinks.allTextContents(), ['Creative works', 'GitHub Repositories']);
     for (const link of await sectionLinks.all()) {
-      assert.equal(await link.evaluate(e=>getComputedStyle(e).color), 'rgb(166, 227, 161)');
+      assert.equal(await link.evaluate(e=>getComputedStyle(e).color), await page.evaluate(() => {
+        const sample = document.body.appendChild(document.createElement('span'));
+        sample.className = 'fg-success';
+        const color = getComputedStyle(sample).color;
+        sample.remove();
+        return color;
+      }));
     }
     const repoLink = sections.nth(1).locator(':scope > a');
     assert.equal(await sections.nth(1).locator('details').count(), 0);

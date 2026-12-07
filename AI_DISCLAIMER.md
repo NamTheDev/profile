@@ -2,7 +2,7 @@
 
 ## AI involvement
 
-AI tools may be used in the development and maintenance of this project, including coding, debugging, documentation, research, and related technical tasks.
+OpenAI's ChatGPT has assisted with this project, including the Bootstrap default styling update. AI tools may also be used in the development and maintenance of this project, including coding, debugging, documentation, research, and related technical tasks.
 
 ## Human oversight and responsibility
 

@@ -1,23 +1,11 @@
-/* Profile-specific reading layout and identity; load after Bootstrap and config.css. */
-:root {
-  --font-size: 1.0625rem;
-  --line-height: 1.7;
-  --bs-success-fg: var(--success);
-  --bs-link-decoration: none;
-  --bs-border-color: var(--surface-0);
-  --rule: 1px solid var(--surface-0);
-}
-html { background: var(--base); scroll-padding-top: calc(var(--header-height) + 1rem); }
-body { text-rendering: optimizeLegibility; }
-a:hover, a:focus-visible { text-decoration: underline; }
-em { color: var(--accent); }
+/* Profile reading layout; generic styling comes from Bootstrap. */
+:root { --rule: 1px solid var(--bs-border-color); }
+html { background: var(--bs-bg-body); scroll-padding-top: calc(var(--header-height) + 1rem); }
 
 /* Sticky header and uninterrupted social/project ticker. */
 .site-header { z-index: 30; min-height: var(--header-height); }
 .site-brand { line-height: 1.05; }
 .icon-button {
-  --bs-btn-border-color: transparent;
-  --bs-btn-hover-bg: var(--mantle);
   width: 44px; min-height: 44px; place-items: center;
 }
 .icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
@@ -29,9 +17,9 @@ em { color: var(--accent); }
   position: sticky; top: calc(var(--header-height) + 1rem);
   max-height: calc(100vh - var(--header-height) - 2rem);
 }
-.page-link { border-left: 2px solid transparent; color: var(--subtext-1); line-height: 1.35; padding: .5rem .625rem; font-size: .875rem; }
-.page-link:hover, .page-link:focus-visible, .page-link.active { background: var(--mantle); color: var(--text); text-decoration: none; }
-.page-link.active { border-left-color: var(--accent); color: var(--text); font-weight: 600; }
+.page-link { border-left: 2px solid transparent; color: var(--bs-fg-2); line-height: 1.35; padding: .5rem .625rem; font-size: .875rem; }
+.page-link:hover, .page-link:focus-visible, .page-link.active { background: var(--bs-bg-1); color: var(--bs-fg-body); text-decoration: none; }
+.page-link.active { border-left-color: var(--bs-primary-border); color: var(--bs-fg-body); font-weight: 600; }
 .article > :first-child { margin-top: 0; }
 .article :is(h1,h2,h3,h4,h5,h6) { scroll-margin-top: calc(var(--header-height) + 1rem); }
 .article h1 { margin: 0 0 1.25rem; padding-bottom: .32rem; border-bottom: var(--rule); }
@@ -43,12 +31,11 @@ em { color: var(--accent); }
 .article :is(ul,ol):not(.list-unstyled) > li { margin-block: .2rem; }
 .article dl { margin: .7rem 0 1rem; }
 .article dd { margin-left: 1.5rem; }
-.article blockquote { max-width: 70ch; margin: 1rem 0; padding: .55rem .85rem; border-left: 4px solid var(--surface-2); background: var(--mantle); color: var(--subtext-1); }
-.article code { padding: .05em .22em; border: var(--rule); background: var(--mantle); color: inherit; font-size: .875rem; }
-.article pre { overflow-x: auto; margin: 1rem 0; padding: .85rem 1rem; border: var(--rule); background: var(--mantle); }
+.article blockquote { max-width: 70ch; margin: 1rem 0; padding: .55rem .85rem; border-left: 4px solid var(--bs-border-color); background: var(--bs-bg-1); color: var(--bs-fg-2); }
+.article code { padding: .05em .22em; border: var(--rule); background: var(--bs-bg-1); color: inherit; font-size: .875rem; }
+.article pre { overflow-x: auto; margin: 1rem 0; padding: .85rem 1rem; border: var(--rule); background: var(--bs-bg-1); }
 .article pre code { padding: 0; border: 0; background: transparent; }
 .article hr { margin: 1.5rem 0; opacity: 1; border: 0; border-top: var(--rule); }
-.article .table { --bs-table-cell-padding-y: .45rem; --bs-table-cell-padding-x: .55rem; --bs-table-border-color: var(--surface-1); }
 
 /* Preserve the existing responsive thresholds and mobile contents controls. */
 .mobile-contents, .mobile-only { display: none; }
@@ -58,11 +45,11 @@ em { color: var(--accent); }
   .mobile-contents { display: block; margin-bottom: 1rem; padding-block: .6rem; border-block: var(--rule); }
 }
 @media (max-width: 760px) {
-  :root { --header-height: 52px; --font-size: 1rem; }
+  :root { --header-height: 52px; }
   .mobile-only { display: inline-grid; }
   .sidebar {
     position: fixed; top: var(--header-height); bottom: 0; left: 0; z-index: 20;
-    width: min(84vw, 19rem); max-height: none; overflow-y: auto; background: var(--base);
+    width: min(84vw, 19rem); max-height: none; overflow-y: auto; background: var(--bs-bg-body);
     border-right: var(--rule); transform: translateX(-101%); visibility: hidden;
     transition: transform .15s ease-out;
   }
