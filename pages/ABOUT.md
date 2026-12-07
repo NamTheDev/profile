@@ -1,6 +1,6 @@
 # Introduction
 
-Nam (also known as namchill235 and NamTheDev) works in music, visual arts and software development. This website documents his [projects](PROJECTS.md).
+namchill235 (NamTheDev on GitHub) works in music, visual arts and software development. This archive collects those [projects](PROJECTS.md).
 
 > *"Hello, welcome to my very simple & minimal self-documentation site, inspired by Wikipedia. Most of the projects I work on are recorded here, so feel free to explore my small personal world."*
 

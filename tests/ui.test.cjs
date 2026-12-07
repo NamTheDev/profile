@@ -32,13 +32,13 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(await page.locator('head meta[name="color-scheme"]').count(),1);
     assert.equal(await page.locator('head meta[name="color-scheme"]').getAttribute('content'),'dark');
     assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'dark');
-    assert.equal(await page.title(), 'Nam — Personal Archive');
-    assert.equal(await page.locator('head meta[name="description"]').getAttribute('content'), 'A personal archive of Nam.');
+    assert.equal(await page.title(), 'namchill235 — Personal Archive');
+    assert.equal(await page.locator('head meta[name="description"]').getAttribute('content'), 'A personal archive of namchill235.');
     assert.equal(await page.locator('head meta[name="author"]').getAttribute('content'), 'namchill235');
     assert.equal(await page.locator('head meta[name="theme-color"]').getAttribute('content'), '#1e1e2e');
     assert.equal(await page.locator('head link[rel="canonical"]').getAttribute('href'), 'https://namthedev.github.io/profile/');
     for (const [property, value] of Object.entries({
-      'og:title':'Nam — Personal Archive', 'og:description':'A personal archive of Nam.',
+      'og:title':'namchill235 — Personal Archive', 'og:description':'A personal archive of namchill235.',
       'og:type':'profile', 'og:site_name':'Personal Archive', 'og:url':'https://namthedev.github.io/profile/', 'og:locale':'en_US',
       'og:image':'https://namthedev.github.io/profile/assets/social-preview.jpg', 'og:image:type':'image/jpeg',
       'og:image:width':'1200', 'og:image:height':'630', 'og:image:alt':'Purple stylized Nam wordmark on a dark background.'
@@ -92,7 +92,7 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     const ticker = page.locator('.header-links');
     const original = ticker.locator('.marquee-group:not([aria-hidden])');
     const tickerLinks = original.locator('a');
-    assert.equal(await tickerLinks.count(),9);
+    assert.equal(await tickerLinks.count(),11);
     for (const link of await tickerLinks.all()) {
       assert.equal(await link.evaluate(e=>e.childNodes.length===1 && e.firstChild.nodeType===Node.TEXT_NODE && e.textContent.includes(' - ')),true);
       assert.equal(await link.evaluate(e=>getComputedStyle(e).display.includes('flex')),false);
@@ -152,7 +152,6 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     await page.mouse.move(0,899);
     const resumed=await ticker.evaluate(n=>n.scrollLeft);
     await page.waitForFunction(({x,w})=>((document.querySelector('.header-links').scrollLeft-x)%w+w)%w>12,{x:resumed,w:cycle},{timeout:3000});
-    await page.route('https://raw.githubusercontent.com/NamTheDev/profile/main/data/catalogue.json', route => route.abort());
     await page.route('https://bandcamp.com/EmbeddedPlayer/**',route=>route.fulfill({contentType:'text/html',body:'<html><body>Bandcamp player test fixture</body></html>'}));
     await page.locator('#page-nav a').filter({hasText:'Projects'}).click();
     await page.locator('#article h1').filter({hasText:'Projects'}).waitFor();
@@ -210,12 +209,16 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(await page.locator('#article details iframe').count(), 0);
     assert.equal(await page.locator('#article iframe[src*="facebook.com"]').count(), 0);
     assert.equal(await page.locator('#article a[href="https://www.facebook.com/namrythmical"]').count(), 1);
-    for (const name of ['keep','clipboard']) {
-      assert.equal(await page.locator('#article iframe[src="https://namthedev.github.io/' + name + '/"]').count(), 0);
-      assert.equal(await page.locator('#article a[href="https://namthedev.github.io/' + name + '/"]').count(), 0);
-      assert.equal(await page.locator('.repository-card#'+name).count(), 0);
-      assert.equal(await page.locator('.header-links a[href="https://github.com/NamTheDev/' + name + '"]').count(), 0);
+    for (const name of ['keep','nambot','docs']) {
+      const current = library.locator('.repository-card#'+name);
+      assert.equal(await current.count(), 1);
+      assert.equal(await current.locator('details summary').textContent(), 'Description');
     }
+    assert.equal(await library.locator('.repository-card#clipboard').count(), 0);
+    assert.equal(await page.locator('a[href*="/clipboard"]').count(), 0);
+    assert.equal(await page.locator('#article iframe[src="https://namthedev.github.io/keep/"]').count(), 0);
+    assert.equal(await library.locator('#keep a[href="https://namthedev.github.io/keep/"]').count(), 1);
+    assert.equal(await library.locator('#docs a[href="https://namthedev.github.io/docs/"]').count(), 1);
     await page.locator('#toc > ul > li').first().waitFor();
     const sections = page.locator('#toc > ul > li');
     assert.equal(await sections.count(), 2);
