@@ -1,13 +1,12 @@
 const CACHE_PREFIX = "self-documentary-";
-const CACHE = CACHE_PREFIX + "v61";
+const CACHE = CACHE_PREFIX + "v62";
 const CORE = [
   "./",
   "index.html",
   "assets/icon.png",
   "bootstrap.min.css",
-  "config.css",
-  "shell.css?v=cleanup2",
-  "style.css?v=cleanup2",
+  "shell.css?v=bootstrap-default",
+  "style.css?v=bootstrap-default",
   "script.js",
   "js/projects.js",
   "js/marquee.js?v=motion2",

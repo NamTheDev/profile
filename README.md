@@ -8,7 +8,7 @@ See [AI_DISCLAIMER.md](AI_DISCLAIMER.md) for the full disclosure.
 
 ## Introduction
 
-A small, Markdown-driven personal archive with an encyclopedia-style reading interface, built on Bootstrap 6 and the shared Catppuccin design configuration. [Open Profile](https://namthedev.github.io/profile/).
+A small, Markdown-driven personal archive with an encyclopedia-style reading interface, built on the stock Bootstrap 6 stylesheet. [Open Profile](https://namthedev.github.io/profile/).
 
 ## Resources
 
@@ -17,7 +17,7 @@ A small, Markdown-driven personal archive with an encyclopedia-style reading int
 
 ## License
 
-Original project material is licensed under the [MIT License](LICENSE). Bootstrap retains its [upstream license](LICENSE.bootstrap); shared palette notices are included in config.css.
+Original project material is licensed under the [MIT License](LICENSE). Bootstrap retains its [upstream license](LICENSE.bootstrap).
 
 ## Project catalogue
 
