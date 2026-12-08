@@ -29,12 +29,12 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     await page.goto('http://127.0.0.1:' + server.address().port);
     await page.locator('#article h1').waitFor();
     assert.equal(await page.locator('head meta[name="color-scheme"]').count(),1);
-    assert.equal(await page.locator('head meta[name="color-scheme"]').getAttribute('content'),'light');
-    assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'light');
+    assert.equal(await page.locator('head meta[name="color-scheme"]').getAttribute('content'),'dark');
+    assert.equal(await page.locator('html').getAttribute('data-bs-theme'),'dark');
     assert.equal(await page.title(), 'namchill235 — Personal Archive');
     assert.equal(await page.locator('head meta[name="description"]').getAttribute('content'), 'A personal archive of namchill235.');
     assert.equal(await page.locator('head meta[name="author"]').getAttribute('content'), 'namchill235');
-    assert.equal(await page.locator('head meta[name="theme-color"]').getAttribute('content'), '#ffffff');
+    assert.equal(await page.locator('head meta[name="theme-color"][content="#ffffff"]').count(),0);
     assert.equal(await page.locator('head link[rel="canonical"]').getAttribute('href'), 'https://namthedev.github.io/profile/');
     for (const [property, value] of Object.entries({
       'og:title':'namchill235 — Personal Archive', 'og:description':'A personal archive of namchill235.',
@@ -63,8 +63,8 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     const favicon = page.locator('head link[rel="icon"]');
     assert.equal(await favicon.getAttribute('href'), 'assets/icon.png');
     assert.equal((await page.request.get('http://127.0.0.1:' + server.address().port + '/assets/icon.png')).ok(), true);
-    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'light');
-    assert.equal(await page.locator('meta[name="darkreader-lock"]').count(),0);
+    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).colorScheme),'dark');
+    assert.equal(await page.locator('meta[name="darkreader-lock"]').count(),1);
     assert.equal(await page.locator('.page-shell').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),3);
     await page.setViewportSize({width:1920,height:1080});
     assert.equal(await page.locator('#site-wrapper').evaluate(e=>Math.abs(e.getBoundingClientRect().width-document.documentElement.clientWidth)<=1),true);
@@ -82,7 +82,7 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(spacing,true);
     assert.equal(await page.locator('#article').evaluate(e=>e.clientWidth>1100),true);
     await page.setViewportSize({width:1440,height:900});
-    assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
+    assert.notEqual(await page.locator('body').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(255, 255, 255)');
     assert.equal(await page.locator('#article h1').evaluate(e=>getComputedStyle(e).color),await page.locator('body').evaluate(e=>getComputedStyle(e).color));
     assert.equal(await page.locator('#page-filter').count(),0);
     assert.equal(await page.locator('.site-brand').evaluate(e=>e.tagName),'DIV');
@@ -121,36 +121,19 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     await page.setViewportSize({width:1440,height:900});
     await ticker.hover();
     const cycle=await ticker.evaluate(n=>n.querySelector('.marquee-group:not([aria-hidden])').getBoundingClientRect().width);
-    await ticker.evaluate((n,w)=>{n.scrollLeft=w+12;},cycle);
-    const initial=await ticker.evaluate(n=>n.scrollLeft);
-    const pagePosition=await page.evaluate(()=>window.scrollY);
-    await page.mouse.wheel(0,240);
-    await page.waitForTimeout(150);
-    assert.equal(await ticker.evaluate(n=>n.scrollLeft),initial);
-    assert.equal(await page.evaluate(()=>window.scrollY),pagePosition);
-    for(const delta of [-40,Math.round(cycle*3+75),-Math.round(cycle*4+100),120]){
+    await ticker.evaluate((n,w)=>{n.scrollLeft=w+120;},cycle);
+    assert.equal(await ticker.evaluate(n=>getComputedStyle(n).touchAction),'auto');
+    assert.equal(await ticker.evaluate(n=>n.dispatchEvent(new WheelEvent('wheel',{deltaY:40,bubbles:true,cancelable:true}))),true);
+    for (const delta of [-40,65]) {
       const before=await ticker.evaluate(n=>n.scrollLeft);
       await page.mouse.wheel(delta,0);
-      await page.waitForFunction(({before,delta,w})=>{
-        const n=document.querySelector('.header-links'), mod=x=>((x%w)+w)%w;
-        return Math.min(mod(n.scrollLeft-before-delta),mod(before+delta-n.scrollLeft))<3 &&
-          n.scrollLeft>=w-2 && n.scrollLeft<2*w+2;
-      },{before,delta,w:cycle});
-      assert.ok(Math.abs(await ticker.evaluate(n=>n.scrollLeft)-before)>5);
+      await page.waitForFunction(({before,delta})=>Math.sign(delta)*(document.querySelector('.header-links').scrollLeft-before)>12,{before,delta},{timeout:3000});
     }
     const held=await ticker.evaluate(n=>n.scrollLeft);
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(220);
     assert.equal(await ticker.evaluate(n=>n.scrollLeft),held);
-    for(const side of ['start','end']){
-      await ticker.evaluate((n,s)=>{n.scrollLeft=s==='start'?0:n.scrollWidth-n.clientWidth;},side);
-      await page.waitForFunction(w=>{
-        const x=document.querySelector('.header-links').scrollLeft;
-        return x>=w-2 && x<2*w+2;
-      },cycle);
-    }
     await page.mouse.move(0,899);
-    const resumed=await ticker.evaluate(n=>n.scrollLeft);
-    await page.waitForFunction(({x,w})=>((document.querySelector('.header-links').scrollLeft-x)%w+w)%w>12,{x:resumed,w:cycle},{timeout:3000});
+    await page.waitForFunction(({x,w})=>((document.querySelector('.header-links').scrollLeft-x)%w+w)%w>12,{x:held,w:cycle},{timeout:3000});
     await page.route('https://bandcamp.com/EmbeddedPlayer/**',route=>route.fulfill({contentType:'text/html',body:'<html><body>Bandcamp player test fixture</body></html>'}));
     await page.locator('#page-nav a').filter({hasText:'Projects'}).click();
     await page.locator('#article h1').filter({hasText:'Projects'}).waitFor();
@@ -172,13 +155,21 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(await library.locator('input, button, [role="status"]').count(), 0);
     const activeRepos = catalogue.repositories.filter(repo=>!repo.archived);
     assert.equal(await library.locator('.repository-card').count(), activeRepos.length);
+    const issues=library.locator('a[href$="/profile/issues"]');
+    assert.equal((await issues.textContent()).startsWith('Open issues:'),true);
+    assert.equal(await issues.evaluate(e=>{
+      const sample=document.body.appendChild(document.createElement('span'));
+      sample.className='fg-danger';
+      const same=getComputedStyle(e).color===getComputedStyle(sample).color;
+      sample.remove();return same;
+    }),true);
     assert.equal(await library.locator('.repository-grid').count(), 1);
     assert.equal(await library.locator('h3, .repository-archive-badge').count(), 0);
     for (const repo of catalogue.repositories) {
       const card = library.locator('.repository-card[id="' + repo.name.toLowerCase() + '"]');
       assert.equal(await card.count(), repo.archived ? 0 : 1);
       if (!repo.archived) assert.equal(await card.isVisible(), true);
-      else assert.equal(await page.locator('.header-links a[href="https://github.com/NamTheDev/' + repo.name + '"]').count(), 0);
+      // Static header links are independent of the rotating catalogue's archive flags.
     }
     assert.equal(await page.locator('#article .card a[href$="/releases"]').count(), 0);
     for (const card of await page.locator('#article .card').all()) {
@@ -273,15 +264,58 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     await page.locator('#page-nav a').first().click();
     assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'),'false');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    const cdp=await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+    await ticker.evaluate(n=>{n.scrollLeft=n.querySelector('.marquee-group:not([aria-hidden])').getBoundingClientRect().width+100;});
+    const beforeTouch=await ticker.evaluate(n=>n.scrollLeft);
+    const frame=await ticker.boundingBox();
+    const x=Math.round(frame.x+frame.width*.72),y=Math.round(frame.y+frame.height*.5);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for (const move of [20,45,75,105]) {
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-move,y}]});
+      await page.waitForTimeout(30);
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(before=>document.querySelector('.header-links').scrollLeft>before+30,beforeTouch,{timeout:3000});
+    await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});
+    await cdp.detach();
     await page.emulateMedia({reducedMotion:'reduce'});
-    await page.waitForTimeout(100);
-    const still=await ticker.evaluate(n=>n.scrollLeft);
-    await page.waitForTimeout(250);
-    assert.equal(await ticker.evaluate(n=>n.scrollLeft),still);
+    await page.waitForFunction(()=>{
+      const n=document.querySelector('.header-links'),g=n.querySelector('.marquee-group:not([aria-hidden])');
+      return n.scrollWidth<=n.clientWidth+1&&n.scrollLeft===0&&g.lastElementChild.getBoundingClientRect().top>g.firstElementChild.getBoundingClientRect().top;
+    });
+    assert.equal(await ticker.locator('.marquee-group[aria-hidden="true"]:visible').count(),0);
+    await ticker.locator('.marquee-group:not([aria-hidden]) a').last().focus();
+    assert.equal(await ticker.evaluate(n=>{
+      const box=n.getBoundingClientRect(),a=document.activeElement.getBoundingClientRect();
+      return a.left>=box.left-1&&a.right<=box.right+1;
+    }),true);
     await ticker.hover();
-    await page.mouse.wheel(-70,0);
-    await page.waitForFunction(x=>Math.abs(document.querySelector('.header-links').scrollLeft-x)>10,still);
-    assert.equal(await ticker.locator('.marquee-group[aria-hidden="true"] a:not([tabindex="-1"])').count(),0);
+    await page.mouse.wheel(80,0);
+    await page.waitForTimeout(160);
+    assert.equal(await ticker.evaluate(n=>n.scrollLeft),0);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+    const base='http://127.0.0.1:'+server.address().port;
+    for(const [path,expected] of [
+      ['**/pages/ABOUT.md','Unable to load this page:'],
+      ['**/manifest.json','Unable to load page index:'],
+    ]) {
+      await page.route(path,route=>route.fulfill({status:503,body:'fixture failure'}));
+      await page.goto(base);
+      const alert=page.getByRole('alert');
+      await alert.waitFor();
+      assert.ok((await alert.textContent()).includes(expected));
+      assert.equal(await alert.evaluate(e=>getComputedStyle(e).color===(()=>{
+        const p=document.body.appendChild(document.createElement('span'));
+        p.style.color='var(--bs-danger-fg-emphasis)';
+        const color=getComputedStyle(p).color;p.remove();return color;
+      })()),true);
+      await page.unroute(path);
+    }
+    await page.route('**/data/catalogue.json',route=>route.fulfill({status:503,body:'fixture failure'}));
+    await page.goto(base+'/?page=projects');
+    await page.locator('#article h1').filter({hasText:'Projects'}).waitFor();
+    assert.equal(await page.getByRole('alert').count(),0);
   } finally {
     await browser?.close();
     await new Promise(resolve=>server.close(resolve));

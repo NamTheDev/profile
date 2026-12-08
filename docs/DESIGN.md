@@ -2,7 +2,7 @@
 
 Profile uses locally vendored, unmodified Bootstrap 6.0.0-alpha.2 CSS. Load order is bootstrap.min.css, shell.css, style.css. Preserve the vendor stylesheet and license notices.
 
-The site uses Bootstrap’s stock light palette and system typography with a fluid reading column, left page navigation and right table of contents. The scrolling header uses the same standalone marquee as Docs. Manual horizontal input wraps infinitely in both directions, including with reduced motion enabled. Native scroll buffers cover physical endpoints, hover and keyboard focus pause automatic movement, and mouse exit resumes from the manual position. Bootstrap utilities handle link spacing, alignment and overflow; local CSS only handles the ticker's sizing, hidden scrollbars and mask.
+The site uses Bootstrap’s stock dark palette and system typography with a fluid reading column, left page navigation and right table of contents. The header marquee uses the same implementation as Docs: native wheel and touch scrolling are never cancelled, automatic motion pauses on hover or keyboard focus, and the reduced-motion preference shows the original links as a static wrap. Bootstrap utilities handle spacing and alignment; local CSS scopes ticker layout and the edge mask to the header.
 
 Native Bootstrap utilities cover flex alignment, spacing where suitable, borders, controls, rounding, typography and rendered Markdown tables/images. Local CSS owns the three-column grid, responsive rails, article typography and marquee. No Bootstrap JavaScript is needed. Profile remains a static site with its existing Markdown rendering and navigation. The contents rail and mobile contents disclosure share a nested heading-based list (H2–H6). Branches are expanded by default and use native HTML details/summary disclosure with Bootstrap utilities for spacing, nesting, typography, borders and active states. Top-level links use Bootstrap's fg-success utility, with the stock semantic success color. Do not add tree-specific CSS or dependencies; section links retain their original anchors. Bootstrap 6 requires current browsers (Chrome/Edge 138+, Firefox 147+, Safari 26+).
 
@@ -12,7 +12,7 @@ The service worker precaches the local stylesheets and only clears its own versi
 
 GitHub Actions runs syntax checks, cache and manifest tests, plus browser verification for desktop and mobile layouts, navigation, native controls and reduced motion.
 
-The stock light theme is declared in the HTML and works without a custom palette or browser-extension lock.
+The stock dark theme is declared in the HTML, including the native dark color scheme and Dark Reader’s Dynamic-mode opt-out. There is no alternate light or system theme. The Open issues links and visible page or index loading errors use Bootstrap’s semantic danger palette; normal links, the Markdown catalogue fallback and warnings keep their usual colors.
 
 ## Bootstrap-first styling
 

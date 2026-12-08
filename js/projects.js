@@ -40,7 +40,7 @@
     const stats = element("div", "d-flex flex-wrap gap-4 fs-sm");
     if (repo.license && repo.license !== "NOASSERTION") stats.append(link(url + "/blob/main/LICENSE", repo.license));
     for (const [label, key, path] of [["Stars","stars","stargazers"],["Forks","forks","forks"],["Open issues","issues","issues"]]) {
-      if (Number.isInteger(repo[key]) && repo[key] >= 0) stats.append(link(url + "/" + path, label + ": " + repo[key]));
+      if (Number.isInteger(repo[key]) && repo[key] >= 0) stats.append(link(url + "/" + path, label + ": " + repo[key], key === "issues" ? "fg-danger" : undefined));
     }
     body.append(stats);
     if (repo.updated) body.append(element("div","fg-3 fs-xs","Last pushed: " + repo.updated));

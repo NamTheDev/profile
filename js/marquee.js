@@ -1,4 +1,4 @@
-/* Loop a native horizontal scroller in both directions, with one accessible group. */
+/* Move the marquee without cancelling native wheel or touch scrolling. */
 (() => {
   const nav = document.querySelector(".header-links");
   if (!nav || nav.querySelector(".marquee-track")) return;
@@ -21,6 +21,7 @@
   };
 
   function measure() {
+    if (reduced.matches) { cycle=0; set(0); return; }
     const width = group.getBoundingClientRect().width;
     if (!width || !nav.clientWidth) return;
     const phase = cycle ? ((nav.scrollLeft % cycle) + cycle) % cycle / cycle : 0;
@@ -39,14 +40,7 @@
   observer.observe(group);
   measure();
 
-  nav.addEventListener("wheel", event => {
-    if (event.ctrlKey || event.metaKey) return;
-    event.preventDefault();
-    if (!cycle || !event.deltaX || Math.abs(event.deltaY)>Math.abs(event.deltaX)) return;
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? nav.clientWidth : 1;
-    pause();
-    set(wrap(nav.scrollLeft + event.deltaX * unit));
-  }, {passive:false});
+  reduced.addEventListener("change",measure);
   nav.addEventListener("scroll", () => {
     if (!cycle || Math.abs(nav.scrollLeft-expected)<.5) return;
     if (pointer !== null || performance.now() < pauseUntil) pause();

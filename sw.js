@@ -1,15 +1,15 @@
 const CACHE_PREFIX = "self-documentary-";
-const CACHE = CACHE_PREFIX + "v62";
+const CACHE = CACHE_PREFIX + "v63";
 const CORE = [
   "./",
   "index.html",
   "assets/icon.png",
   "bootstrap.min.css",
-  "shell.css?v=bootstrap-default",
-  "style.css?v=bootstrap-default",
-  "script.js",
-  "js/projects.js",
-  "js/marquee.js?v=motion2",
+  "shell.css?v=semantic-notices",
+  "style.css?v=semantic-notices",
+  "script.js?v=semantic-notices",
+  "js/projects.js?v=danger",
+  "js/marquee.js?v=native-scroll",
   "data/catalogue.json",
   "manifest.json",
   "pages/ABOUT.md",

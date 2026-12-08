@@ -82,3 +82,5 @@ html { background: var(--bs-bg-body); scroll-padding-top: calc(var(--header-heig
 
 /* Cap upload artwork within narrow article rows while preserving 16:9. */
 .upload-thumbnail { max-width: 48%; height: auto; }
+
+.repository-card a.fg-danger:is(:hover,:focus-visible){color:var(--bs-danger-fg-emphasis)}

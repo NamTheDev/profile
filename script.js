@@ -217,7 +217,8 @@ async function loadPage(next) {
     if (version !== state.loadVersion) return;
     console.error(error);
     const message = document.createElement("p");
-    message.className = "fg-danger fs-xs my-3";
+    message.className = "error-notice border rounded-3 p-3 my-3";
+    message.setAttribute("role", "alert");
     message.textContent = "Unable to load this page: " + (error?.message || String(error));
     els.article.replaceChildren(message);
     els.toc.replaceChildren();
@@ -238,7 +239,8 @@ async function init() {
   } catch (error) {
     console.error(error);
     const message = document.createElement("p");
-    message.className = "fg-danger fs-xs my-3";
+    message.className = "error-notice border rounded-3 p-3 my-3";
+    message.setAttribute("role", "alert");
     message.textContent = "Unable to load page index: " + (error?.message || String(error));
     els.article.replaceChildren(message);
   }
