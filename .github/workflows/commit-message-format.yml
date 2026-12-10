@@ -40,10 +40,42 @@ jobs:
           def git(*args):
               return subprocess.check_output(["git", *args], text=True).strip()
 
+          def history_fingerprints(ref, known):
+              # Compare exact historical trees, messages, topology and timestamps.
+              # Author names/emails and invalidated signatures may differ after an
+              # attribution-only rewrite; no new content or message is exempted.
+              import hashlib
+              for sha in git("rev-list", "--reverse", "--topo-order", ref).splitlines():
+                  if sha in known:
+                      continue
+                  raw = subprocess.check_output(["git", "cat-file", "commit", sha])
+                  headers, message = raw.split(b"\n\n", 1)
+                  fields = []
+                  for line in headers.splitlines():
+                      if line.startswith(b"parent "):
+                          fields.append(b"parent " + known[line[7:].decode()].encode())
+                      elif line.startswith(b"author "):
+                          fields.append(b"author-date " + b" ".join(line.rsplit(b" ", 2)[-2:]))
+                      elif line.startswith((b"tree ", b"committer ", b"encoding ")):
+                          fields.append(line)
+                  known[sha] = hashlib.sha256(b"\n".join(fields) + b"\n\n" + message).hexdigest()
+
           if not base or set(base) == {"0"}:
               commits = [head]
           else:
               commits = git("rev-list", "--reverse", "--no-merges", f"{base}..{head}").splitlines()
+              if os.environ["GITHUB_EVENT_NAME"] == "push":
+                  ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", base, head]).returncode
+                  if ancestor not in (0, 1):
+                      raise RuntimeError("Could not verify the pre-push history")
+                  if ancestor == 1:
+                      known = {}
+                      history_fingerprints(base, known)
+                      previous = set(known.values())
+                      history_fingerprints(head, known)
+                      retained = [sha for sha in commits if known[sha] not in previous]
+                      print(f"Recognized {len(commits) - len(retained)} unchanged historical commits after rewrite.")
+                      commits = retained
 
           def validate(message):
               lines = message.rstrip("\n").splitlines()

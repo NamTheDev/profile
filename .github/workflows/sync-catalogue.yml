@@ -42,7 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/catalogue.json
-          git commit -m "Update: Refresh public project catalogue" -m "$(date -u +%d-%m-%Y)" -m "- Refresh public repository and channel metadata automatically"
+          git commit --author="NamTheDev <89621266+NamTheDev@users.noreply.github.com>" -m "Update: Refresh public project catalogue" -m "$(date -u +%d-%m-%Y)" -m "- Refresh public repository and channel metadata automatically"
           git push
       - name: Report incomplete refresh
         if: steps.refresh.outcome == 'failure'
