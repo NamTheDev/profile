@@ -31,6 +31,11 @@
     body.append(title);
     const preview = link(url, null, "repo-preview d-block align-self-start max-w-100");
     const image = element("img", "img-fluid rounded-3 d-block");
+    const fallback = "assets/repository-previews/" + repo.name + ".png";
+    image.addEventListener("error", () => {
+      if (image.getAttribute("src") !== fallback) image.src = fallback;
+      else preview.remove();
+    });
     image.src = "https://opengraph.githubassets.com/1/NamTheDev/" + repo.name;
     image.alt = repo.name + " — GitHub repository preview";
     image.width = 320;

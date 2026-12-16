@@ -1,4 +1,4 @@
-/* Move the marquee without cancelling native wheel or touch scrolling. */
+/* Map vertical wheel input to the ticker; preserve native horizontal and touch scrolling. */
 (() => {
   const nav = document.querySelector(".header-links");
   if (!nav || nav.querySelector(".marquee-track")) return;
@@ -49,6 +49,17 @@
     const x = nav.scrollLeft, max = nav.scrollWidth-nav.clientWidth;
     if (!nav.querySelector(":focus-visible") && (x<cycle/2 || x>max-cycle/2)) set(wrap(x));
   }, {passive:true});
+  nav.addEventListener("wheel", event => {
+    if (reduced.matches || event.ctrlKey || event.defaultPrevented ||
+        nav.scrollWidth <= nav.clientWidth) return;
+    pause();
+    // Horizontal trackpad gestures remain native; use the dominant axis.
+    if (!event.cancelable || Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? nav.clientWidth : 1;
+    event.preventDefault();
+    const x = nav.scrollLeft + event.deltaY * unit;
+    set(cycle ? wrap(x) : x);
+  }, {passive:false});
   nav.addEventListener("pointerdown", event=>{pointer=event.pointerId; pause();});
   const release = event=>{if(event.pointerId===pointer){pointer=null; pause();}};
   window.addEventListener("pointerup",release);

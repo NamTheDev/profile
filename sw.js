@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "self-documentary-";
-const CACHE = CACHE_PREFIX + "v63";
+const CACHE = CACHE_PREFIX + "v64";
 const CORE = [
   "./",
   "index.html",
@@ -8,8 +8,8 @@ const CORE = [
   "shell.css?v=semantic-notices",
   "style.css?v=semantic-notices",
   "script.js?v=semantic-notices",
-  "js/projects.js?v=danger",
-  "js/marquee.js?v=native-scroll",
+  "js/projects.js?v=media-fallback",
+  "js/marquee.js?v=wheel-scroll",
   "data/catalogue.json",
   "manifest.json",
   "pages/ABOUT.md",

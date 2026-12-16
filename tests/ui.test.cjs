@@ -123,10 +123,15 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     const cycle=await ticker.evaluate(n=>n.querySelector('.marquee-group:not([aria-hidden])').getBoundingClientRect().width);
     await ticker.evaluate((n,w)=>{n.scrollLeft=w+120;},cycle);
     assert.equal(await ticker.evaluate(n=>getComputedStyle(n).touchAction),'auto');
-    assert.equal(await ticker.evaluate(n=>n.dispatchEvent(new WheelEvent('wheel',{deltaY:40,bubbles:true,cancelable:true}))),true);
+    assert.equal(await ticker.evaluate(n=>n.dispatchEvent(new WheelEvent('wheel',{deltaY:40,bubbles:true,cancelable:true}))),false);
     for (const delta of [-40,65]) {
       const before=await ticker.evaluate(n=>n.scrollLeft);
       await page.mouse.wheel(delta,0);
+      await page.waitForFunction(({before,delta})=>Math.sign(delta)*(document.querySelector('.header-links').scrollLeft-before)>12,{before,delta},{timeout:3000});
+    }
+    for (const delta of [-40,65]) {
+      const before=await ticker.evaluate(n=>n.scrollLeft);
+      await page.mouse.wheel(0,delta);
       await page.waitForFunction(({before,delta})=>Math.sign(delta)*(document.querySelector('.header-links').scrollLeft-before)>12,{before,delta},{timeout:3000});
     }
     const held=await ticker.evaluate(n=>n.scrollLeft);
@@ -134,6 +139,10 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(await ticker.evaluate(n=>n.scrollLeft),held);
     await page.mouse.move(0,899);
     await page.waitForFunction(({x,w})=>((document.querySelector('.header-links').scrollLeft-x)%w+w)%w>12,{x:held,w:cycle},{timeout:3000});
+    await page.route('https://opengraph.githubassets.com/1/NamTheDev/**', route => {
+      const name = route.request().url().split('/').pop();
+      return route.fulfill({path:'assets/repository-previews/'+name+'.png',contentType:'image/png'});
+    });
     await page.route('https://bandcamp.com/EmbeddedPlayer/**',route=>route.fulfill({contentType:'text/html',body:'<html><body>Bandcamp player test fixture</body></html>'}));
     await page.locator('#page-nav a').filter({hasText:'Projects'}).click();
     await page.locator('#article h1').filter({hasText:'Projects'}).waitFor();
@@ -192,6 +201,10 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
       assert.equal(await image.getAttribute('loading'), 'lazy');
       assert.equal(await image.locator('..').getAttribute('href'), (await image.getAttribute('src')).replace('https://opengraph.githubassets.com/1/', 'https://github.com/'));
     }
+    const failedPreview = page.locator('#nambot .repo-preview img');
+    await failedPreview.evaluate(img=>img.dispatchEvent(new Event('error')));
+    await failedPreview.evaluate(img=>img.decode());
+    assert.equal(await failedPreview.getAttribute('src'),'assets/repository-previews/NamBot.png');
     for (const channel of catalogue.channels) {
       for (const video of channel.videos) {
         const row = page.locator('#article a[href="https://www.youtube.com/watch?v=' + video.id + '"]');
