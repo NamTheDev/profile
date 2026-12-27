@@ -8,7 +8,7 @@
       "issues": 0,
       "license": "MIT",
       "archived": false,
-      "updated": "2026-12-25"
+      "updated": "2026-12-26"
     },
     {
       "name": "keep",
@@ -28,7 +28,7 @@
       "issues": 0,
       "license": null,
       "archived": false,
-      "updated": "2026-12-23"
+      "updated": "2026-12-27"
     },
     {
       "name": "docs",
@@ -130,6 +130,11 @@
       "label": "Ashes",
       "id": "UC9aLhqg5hrEtU8m1ozH2eiQ",
       "videos": [
+        {
+          "id": "zvHyUgCptWg",
+          "title": "ZEN ARCHITECTURE LOCATION",
+          "published": "2026-12-26T17:00:25+00:00"
+        },
         {
           "id": "Zt43_I1U7nM",
           "title": "UNDEVELOPED CONSTRUCTION SITE",
