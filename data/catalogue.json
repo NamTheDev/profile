@@ -8,17 +8,7 @@
       "issues": 0,
       "license": "MIT",
       "archived": false,
-      "updated": "2026-12-28"
-    },
-    {
-      "name": "keep",
-      "language": "TypeScript",
-      "stars": 0,
-      "forks": 0,
-      "issues": 0,
-      "license": "MIT",
-      "archived": false,
-      "updated": "2026-12-16"
+      "updated": "2026-12-29"
     },
     {
       "name": "NamBot",
@@ -38,17 +28,7 @@
       "issues": 0,
       "license": "MIT",
       "archived": false,
-      "updated": "2026-12-16"
-    },
-    {
-      "name": "MeditorD",
-      "language": "CSS",
-      "stars": 0,
-      "forks": 0,
-      "issues": 0,
-      "license": "MIT",
-      "archived": true,
-      "updated": "2026-11-30"
+      "updated": "2026-12-30"
     },
     {
       "name": "MCP-Server",
@@ -61,14 +41,34 @@
       "updated": "2026-12-25"
     },
     {
-      "name": "Green",
+      "name": "SignalBot",
       "language": "TypeScript",
       "stars": 0,
       "forks": 0,
       "issues": 0,
+      "license": "MIT",
+      "archived": false,
+      "updated": "2026-12-08"
+    },
+    {
+      "name": "Trofoprosal",
+      "language": "HTML",
+      "stars": 0,
+      "forks": 0,
+      "issues": 0,
       "license": null,
+      "archived": false,
+      "updated": "2026-12-27"
+    },
+    {
+      "name": "MeditorD",
+      "language": "CSS",
+      "stars": 0,
+      "forks": 0,
+      "issues": 0,
+      "license": "MIT",
       "archived": true,
-      "updated": "2026-10-05"
+      "updated": "2026-11-30"
     },
     {
       "name": "FEARLESS",
@@ -82,16 +82,6 @@
     },
     {
       "name": "FARTLESS",
-      "language": "TypeScript",
-      "stars": 0,
-      "forks": 0,
-      "issues": 0,
-      "license": null,
-      "archived": true,
-      "updated": "2026-10-05"
-    },
-    {
-      "name": "Flow",
       "language": "TypeScript",
       "stars": 0,
       "forks": 0,

@@ -18,14 +18,13 @@
   ],
   "repositories": [
     "profile",
-    "keep",
     "NamBot",
     "docs",
-    "MeditorD",
     "MCP-Server",
-    "Green",
+    "SignalBot",
+    "Trofoprosal",
+    "MeditorD",
     "FEARLESS",
-    "FARTLESS",
-    "Flow"
+    "FARTLESS"
   ]
 }

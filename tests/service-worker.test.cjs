@@ -34,3 +34,18 @@ test('manifest pages exist', () => {
   const pages = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
   for (const page of pages) for (const file of [page.file, ...(page.parts || [])]) assert.ok(fs.existsSync(file), file);
 });
+
+test('project manifest and catalogue match the configured repositories', () => {
+  const manifest = JSON.parse(fs.readFileSync('manifest.json','utf8'));
+  const sources = JSON.parse(fs.readFileSync('data/sources.json','utf8'));
+  const catalogue = JSON.parse(fs.readFileSync('data/catalogue.json','utf8'));
+  const active = catalogue.repositories.filter(repo=>!repo.archived).map(repo=>repo.name.toLowerCase());
+  assert.deepEqual(catalogue.repositories.map(repo=>repo.name), sources.repositories);
+  const software = manifest.find(page=>page.slug==='projects').parts
+    .filter(file=>file.startsWith('pages/projects/software/')&&!file.endsWith('/index.md'))
+    .map(file=>file.split('/').at(-1).replace(/\.md$/,''));
+  assert.deepEqual(software, active);
+  for (const repo of catalogue.repositories.filter(repo=>repo.archived)) {
+    assert.ok(fs.existsSync('pages/projects/archived-projects/'+repo.name.toLowerCase()+'.md'), repo.name);
+  }
+});

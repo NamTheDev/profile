@@ -91,7 +91,15 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     const ticker = page.locator('.header-links');
     const original = ticker.locator('.marquee-group:not([aria-hidden])');
     const tickerLinks = original.locator('a');
-    assert.equal(await tickerLinks.count(),11);
+    assert.equal(await tickerLinks.count(),12);
+    assert.deepEqual((await tickerLinks.evaluateAll(links=>links.map(link=>link.getAttribute('href')))).slice(6),[
+      'https://github.com/NamTheDev/profile',
+      'https://github.com/NamTheDev/NamBot',
+      'https://namthedev.github.io/docs/',
+      'https://github.com/NamTheDev/MCP-Server',
+      'https://github.com/NamTheDev/SignalBot',
+      'https://namthedev.github.io/Trofoprosal/'
+    ]);
     for (const link of await tickerLinks.all()) {
       assert.equal(await link.evaluate(e=>e.childNodes.length===1 && e.firstChild.nodeType===Node.TEXT_NODE && e.textContent.includes(' - ')),true);
       assert.equal(await link.evaluate(e=>getComputedStyle(e).display.includes('flex')),false);
@@ -141,7 +149,9 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     await page.waitForFunction(({x,w})=>((document.querySelector('.header-links').scrollLeft-x)%w+w)%w>12,{x:held,w:cycle},{timeout:3000});
     await page.route('https://opengraph.githubassets.com/1/NamTheDev/**', route => {
       const name = route.request().url().split('/').pop();
-      return route.fulfill({path:'assets/repository-previews/'+name+'.png',contentType:'image/png'});
+      // Use an existing image as a deterministic fixture for newly added repositories.
+      const fixture = ['SignalBot','Trofoprosal'].includes(name) ? 'profile' : name;
+      return route.fulfill({path:'assets/repository-previews/'+fixture+'.png',contentType:'image/png'});
     });
     await page.route('https://bandcamp.com/EmbeddedPlayer/**',route=>route.fulfill({contentType:'text/html',body:'<html><body>Bandcamp player test fixture</body></html>'}));
     await page.locator('#page-nav a').filter({hasText:'Projects'}).click();
@@ -164,6 +174,8 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(await library.locator('input, button, [role="status"]').count(), 0);
     const activeRepos = catalogue.repositories.filter(repo=>!repo.archived);
     assert.equal(await library.locator('.repository-card').count(), activeRepos.length);
+    assert.deepEqual(await library.locator('.repository-card').evaluateAll(cards=>cards.map(card=>card.id)),
+      ['profile','nambot','docs','mcp-server','signalbot','trofoprosal']);
     const issues=library.locator('a[href$="/profile/issues"]');
     assert.equal((await issues.textContent()).startsWith('Open issues:'),true);
     assert.equal(await issues.evaluate(e=>{
@@ -218,16 +230,20 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     assert.equal(await page.locator('#article details iframe').count(), 0);
     assert.equal(await page.locator('#article iframe[src*="facebook.com"]').count(), 0);
     assert.equal(await page.locator('#article a[href="https://www.facebook.com/namrythmical"]').count(), 1);
-    for (const name of ['keep','nambot','docs']) {
+    for (const name of ['profile','nambot','docs','mcp-server','signalbot','trofoprosal']) {
       const current = library.locator('.repository-card#'+name);
       assert.equal(await current.count(), 1);
       assert.equal(await current.locator('details summary').textContent(), 'Description');
     }
-    assert.equal(await library.locator('.repository-card#clipboard').count(), 0);
-    assert.equal(await page.locator('a[href*="/clipboard"]').count(), 0);
-    assert.equal(await page.locator('#article iframe[src="https://namthedev.github.io/keep/"]').count(), 0);
-    assert.equal(await library.locator('#keep a[href="https://namthedev.github.io/keep/"]').count(), 1);
+    for (const name of ['keep','green','flow','util','clipboard','meditord','fearless','fartless']) {
+      assert.equal(await library.locator('.repository-card#'+name).count(), 0);
+    }
+    assert.equal(await page.locator('a[href*="/clipboard"], a[href*="github.io/keep/"], a[href*="github.com/NamTheDev/keep"], a[href*="github.com/NamTheDev/MeditorD"]').count(), 0);
+    assert.equal(await library.locator('#trofoprosal a[href="https://namthedev.github.io/Trofoprosal/"]').count(), 1);
     assert.equal(await library.locator('#docs a[href="https://namthedev.github.io/docs/"]').count(), 1);
+    assert.equal(await library.locator('#signalbot a[href="https://namthedev.github.io/docs/?page=signalbot-readme"]').count(), 1);
+    assert.match(await library.locator('#nambot details').textContent(), /YouTube Music/);
+    assert.match(await library.locator('#mcp-server details').textContent(), /loopback-only/);
     await page.locator('#toc > ul > li').first().waitFor();
     const sections = page.locator('#toc > ul > li');
     assert.equal(await sections.count(), 2);
@@ -329,6 +345,9 @@ test('profile preserves its layout, content and ticker using Bootstrap', async (
     await page.goto(base+'/?page=projects');
     await page.locator('#article h1').filter({hasText:'Projects'}).waitFor();
     assert.equal(await page.getByRole('alert').count(),0);
+    assert.equal(await page.locator('#article h3#signalbot').count(),1);
+    assert.equal(await page.locator('#article h3#trofoprosal').count(),1);
+    assert.equal(await page.locator('#article h3#keep, #article h3#meditord').count(),0);
   } finally {
     await browser?.close();
     await new Promise(resolve=>server.close(resolve));

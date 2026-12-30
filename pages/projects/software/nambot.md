@@ -1,3 +1,3 @@
 ### NamBot
 
-[NamBot](https://github.com/NamTheDev/NamBot) is a private Discord bot built with Bun and TypeScript. It reports system and Minecraft status, starts or stops the existing Minecraft server, and can play tracks from a local Jellyfin library. The public repository documents the software, not a publicly joinable bot.
+[NamBot](https://github.com/NamTheDev/NamBot) is a Discord bot built with Bun, TypeScript and discord.js. It provides YouTube Music playback, optional Last.fm scrobbling, per-server autoresponses, AFK status and mention tracking. Homeserver administration and local music-library playback are no longer exposed through Discord. [Documentation](https://namthedev.github.io/docs/?page=nambot-readme).
